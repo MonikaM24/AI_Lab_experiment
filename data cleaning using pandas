@@ -1,0 +1,53 @@
+
+import pandas as pd
+
+# Create student dataset
+data = {
+    "Name": ["Alice", "Bob", "Charlie", "David", "Eva"],
+    "Department": ["CSE", "AI & ML", "AI & DS", "CSE", "AI & ML"],
+    "Attendance": [90, 85, 80, 75, 70],
+    "Marks": [90, 80, 70, 60, 50]
+}
+
+df = pd.DataFrame(data)
+
+print("--- ORIGINAL DATASET ---")
+print(df)
+
+# Check missing values
+print("\nMISSING VALUES IN DATASET")
+print(df.isnull().sum())
+
+# Handle missing numerical values
+df["Attendance"] = df["Attendance"].fillna(df["Attendance"].mean())
+df["Marks"] = df["Marks"].fillna(df["Marks"].mean())
+
+# Handle missing categorical values
+df["Name"] = df["Name"].fillna(df["Name"].mode()[0])
+df["Department"] = df["Department"].fillna(df["Department"].mode()[0])
+
+# Remove duplicate records
+df = df.drop_duplicates()
+
+# Display cleaned dataset
+print("\n--- CLEANED DATASET ---")
+print(df)
+
+# Statistical analysis
+print("\n--- STATISTICAL ANALYSIS ---")
+print("Average Attendance:", df["Attendance"].mean())
+print("Average Marks:", df["Marks"].mean())
+print("Maximum Marks:", df["Marks"].max())
+print("Minimum Marks:", df["Marks"].min())
+
+# Display students scoring above 70
+print("\n--- STUDENTS SCORING ABOVE 70 ---")
+print(df[df["Marks"] > 70])
+
+# Department-wise analysis
+print("\n--- DEPARTMENT-WISE AVERAGE MARKS ---")
+print(df.groupby("Department")["Marks"].mean())
+
+# Final missing value check
+print("\n--- FINAL MISSING VALUES ---")
+print(df.isnull().sum())
