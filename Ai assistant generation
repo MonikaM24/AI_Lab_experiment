@@ -1,0 +1,27 @@
+import pandas as pd
+from pathlib import Path
+
+df = pd.read_csv("experiment_12_technical_generation.csv")
+templates = {
+"CSV Data Analysis": "import pandas as pd\\ndef column_average(filename, column):\\n    data = pd.read_csv(filename)\\n    if column not in data.columns: raise ValueError('Column not found')\\n    values = pd.to_numeric(data[column], errors='coerce').dropna()\\n    if values.empty: raise ValueError('No numeric values available')\\n    return round(values.mean(), 2)\\n",
+"Temperature Conversion": "def celsius_to_fahrenheit(celsius):\\n    if not isinstance(celsius, (int, float)): raise TypeError('Temperature must be numeric')\\n    return round((celsius * 9 / 5) + 32, 2)\\n",
+"Password Validation": "def check_password(password):\\n    checks = {'Minimum 8 characters': len(password) >= 8, 'Uppercase': any(c.isupper() for c in password), 'Lowercase': any(c.islower() for c in password), 'Digit': any(c.isdigit() for c in password), 'Special character': any(not c.isalnum() for c in password)}\\n    for rule, passed in checks.items(): print(rule, ':', 'Pass' if passed else 'Fail')\\n    return all(checks.values())\\n",
+"List Statistics": "def list_statistics(values):\\n    if not values: raise ValueError('List cannot be empty')\\n    return {'minimum': min(values), 'maximum': max(values), 'range': max(values)-min(values)}\\n",
+"Text Analysis": "import string\\ndef analyze_text(text):\\n    cleaned = text.translate(str.maketrans('', '', string.punctuation)).lower()\\n    words = cleaned.split()\\n    return {'total_words': len(words), 'unique_words': len(set(words))}\\n"
+}
+out = Path("generated_technical_content")
+out.mkdir(exist_ok=True)
+print("----- TECHNICAL CONTENT AND PYTHON PROGRAM GENERATION -----")
+for _, row in df.iterrows():
+    topic = row["Topic"]
+    explanation = (f"Topic: {topic}\\nAudience: {row['Audience']}\\n"
+                   f"Task: {row['Task_Description']}\\nRequirements: {row['Requirements']}\\n"
+                   "Approach: validate inputs, process data and present a clear result.")
+    stem = row["Task_ID"].lower()
+    (out / f"{stem}.py").write_text(templates[topic], encoding="utf-8")
+    (out / f"{stem}_notes.txt").write_text(explanation, encoding="utf-8")
+    print(f"\\nTask ID: {row['Task_ID']} | Topic: {topic}")
+    print(explanation)
+    print("Saved:", f"{stem}.py", "and", f"{stem}_notes.txt")
+print("\\nTotal generated files:", len(list(out.iterdir())))
+print("Template-based generation completed. No external LLM is called.")
